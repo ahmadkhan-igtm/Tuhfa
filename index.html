@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>तोहफ़ा बनाओ</title>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@700&family=Mukta:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,#6b2a7d,#1d0b33 70%) fixed;color:#fff4fb;font:1.05rem Mukta,sans-serif}
+main{max-width:440px;margin:auto;padding:18px}
+h1,h2{font-family:Kalam,cursive;text-align:center}
+h1{font-size:2rem;color:#ffd98a}
+fieldset,#lock{border:0;margin:16px 0;background:#ffffff1c;border-radius:20px;padding:12px}
+legend{float:left;width:100%;margin-bottom:8px;font-weight:600}
+legend+*{clear:both}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 1.05rem Mukta,sans-serif;padding:8px 14px;border-radius:30px;border:2px solid transparent;background:#ffffff1c;color:#fff4fb;cursor:pointer}
+button[aria-pressed=true]{border-color:#ff6fa5}
+button:active{transform:scale(.94)}
+.go{width:100%;margin-top:10px;background:linear-gradient(90deg,#ff6fa5,#ffd98a);color:#2a0a2e;padding:14px}
+input,textarea{width:100%;font:inherit;padding:10px;margin-top:8px;border:1px solid #ff6fa5;border-radius:10px;background:#ffffff1c;color:#fff4fb}
+#show{text-align:center;min-height:80vh}
+#gift{font-size:6rem}
+#show img{max-width:100%;border-radius:16px}
+#text{white-space:pre-line;overflow-wrap:anywhere;font-size:1.25rem}
+[hidden]{display:none!important}
+#box{display:block;position:relative;width:200px;height:170px;border:0;background:none;padding:0;margin:80px auto 30px;animation:shake 1.8s ease-in-out infinite}
+#box i{position:absolute;display:block;border-radius:10px;background:linear-gradient(90deg,#e83e7a 42%,#ffd98a 42% 58%,#e83e7a 58%)}
+#box .base{left:12px;right:12px;bottom:0;height:125px}
+#box .lid{left:0;right:0;top:25px;height:42px;box-shadow:0 8px 14px #0006;transition:transform .7s,opacity .7s}
+#box .lid::before{content:"🎀";position:absolute;font:normal 4rem serif;left:50%;top:-55px;transform:translateX(-50%)}
+#box.open{animation:none}
+#box.open .lid{transform:translateY(-110px) rotate(-22deg);opacity:0}
+@keyframes shake{0%,70%,100%{transform:rotate(0)}76%,88%{transform:rotate(-5deg)}82%,94%{transform:rotate(5deg)}}
+#menu{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+#menu button{padding:22px 8px;border-radius:22px}
+#panel{min-height:120px;margin-bottom:20px}
+.fly{position:fixed;bottom:-40px;font-size:1.8rem;pointer-events:none;animation:fly 3s ease-in forwards}
+@keyframes fly{to{transform:translateY(-115vh)}}
+a{color:#ffd98a;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<div id="make">
+<h1>अपना तोहफ़ा बनाओ 🎁</h1>
+<fieldset><legend>मौका</legend><div class="opts" id="occ"></div></fieldset>
+<fieldset><legend>अंदर का तोहफ़ा</legend><div class="opts" id="item"></div></fieldset>
+<input id="to" placeholder="किसके लिए">
+<input id="from" placeholder="आपका नाम">
+<textarea id="msg" rows="3" placeholder="आपका संदेश या शायरी"></textarea>
+<fieldset><legend>फोटो (चाहें तो)</legend><input type="file" id="pic" accept="image/*"></fieldset>
+<fieldset><legend>तोहफ़ा खोलने का सवाल (चाहें तो)</legend>
+<input id="q" placeholder="सवाल: हम पहली बार कहाँ मिले?">
+<input id="a" placeholder="सही जवाब"></fieldset>
+<button class="go" id="preview">तोहफ़ा देखें</button>
+<button class="go" id="share">लिंक बनाओ और भेजो 🔗</button>
+<p id="sres"></p>
+</div>
+<div id="show" hidden>
+<h2 id="head"></h2>
+<div id="lock"><p id="ask"></p><input id="ans" placeholder="आपका जवाब"></div>
+<button id="box" aria-label="तोहफ़ा खोलें"></button>
+<p id="hint"></p>
+<div id="inside" hidden>
+<h2>आप क्या खोलना चाहेंगे?</h2>
+<div id="menu">
+<button data-k="gift">🎁 तोहफ़ा</button><button data-k="letter">💌 चिट्ठी</button>
+<button data-k="pic">📷 फोटो</button><button data-k="ask">💖 एक सवाल</button>
+</div>
+<div id="panel">
+<div id="gift" hidden></div>
+<p id="text" hidden></p>
+<img id="photo" alt="भेजी गई फोटो" hidden>
+<p id="nopic" hidden>इस तोहफ़े में फोटो नहीं है।</p>
+<div id="love" hidden><p id="lq"></p><button id="yes">हाँ ❤</button> <button id="no">नहीं</button></div>
+</div>
+</div>
+<button id="back">वापस बदलें</button>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id),pick={};
+function options(key,list){list.forEach((v,i)=>{const b=document.createElement("button");b.type="button";b.textContent=v;b.setAttribute("aria-pressed",!i);b.onclick=()=>{pick[key]=v;[...$(key).children].forEach(c=>c.setAttribute("aria-pressed",c===b))};$(key).appendChild(b)});pick[key]=list[0]}
+options("occ",["🎂 जन्मदिन","❤ प्यार","💍 सालगिरह","🙏 माफ़ी","🌟 बधाई"]);
+options("item",["🌹 गुलाब","🧸 टेडी","🍫 चॉकलेट","💍 अंगूठी","🎂 केक","💐 गुलदस्ता"]);
+let src="";
+$("pic").onchange=e=>{const f=e.target.files[0];if(!f){src="";return}
+const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const m=Math.min(1,700/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*m;c.height=im.height*m;c.getContext("2d").drawImage(im,0,0,c.width,c.height);src=c.toDataURL("image/jpeg",.7);URL.revokeObjectURL(u)};im.src=u};
+function show(k){["gift","text","photo","nopic","love"].forEach(i=>$(i).hidden=true);if(k)$({gift:"gift",letter:"text",pic:src?"photo":"nopic",ask:"love"}[k]).hidden=false}
+function fly(){for(let i=0;i<25;i++){const e=document.createElement("span");e.className="fly";e.textContent=["💖","🎈","✨","🌸"][i%4];e.style.left=Math.random()*92+"vw";e.style.animationDelay=Math.random()+"s";document.body.appendChild(e);setTimeout(()=>e.remove(),4200)}}
+$("preview").onclick=()=>{
+$("make").hidden=true;$("show").hidden=false;scrollTo(0,0);
+$("head").textContent=($("to").value||"आपके")+" के लिए "+pick.occ+" का तोहफ़ा";
+$("box").innerHTML='<i class="base"></i><i class="lid"></i>';$("box").className="";$("box").hidden=false;show();$("inside").hidden=true;
+const q=$("q").value.trim();$("lock").hidden=!(q&&$("a").value.trim());$("ask").textContent=q;$("ans").value="";
+$("hint").textContent="खोलने के लिए डिब्बे को दबाएँ";$("lq").textContent="क्या तुम मुझे प्यार करती हो?";
+$("gift").textContent=pick.item.split(" ")[0];
+if(src)$("photo").src=src;
+$("text").textContent=($("msg").value||"तुम्हारे लिए ढेर सारा प्यार।")+($("from").value?"\n\n– "+$("from").value:"")};
+$("box").onclick=()=>{
+if(!$("lock").hidden&&$("ans").value.trim().toLowerCase()!==$("a").value.trim().toLowerCase()){$("hint").textContent="जवाब सही नहीं है, फिर कोशिश करें।";return}
+$("lock").hidden=true;$("box").className="open";$("hint").textContent="🎉";fly();setTimeout(()=>{if($("box").className){$("box").hidden=true;$("inside").hidden=false}},800)};
+$("back").onclick=()=>{$("show").hidden=true;$("make").hidden=false};
+$("menu").onclick=e=>{const k=e.target.dataset.k;if(k)show(k)};
+$("yes").onclick=()=>{$("lq").textContent="मुझे पता था! मैं भी तुमसे बहुत प्यार करता हूँ 🥰";fly()};
+$("no").onclick=()=>{$("lq").textContent="एक बार फिर सोच लो 🥺"};
+$("share").onclick=async()=>{$("sres").textContent="लिंक बन रहा है...";
+try{const body={occ:pick.occ,item:pick.item,to:$("to").value,from:$("from").value,msg:$("msg").value,q:$("q").value,a:$("a").value,photo:src};
+const r=await fetch("/api/save",{method:"POST",body:JSON.stringify(body)});if(!r.ok)throw 0;const j=await r.json();
+const link=location.origin+"/?g="+j.id;const a=document.createElement("a");a.href=link;a.textContent=link;
+const w=document.createElement("a");w.href="https://wa.me/?text="+encodeURIComponent("तुम्हारे लिए एक तोहफ़ा 🎁 "+link);w.textContent="WhatsApp पर भेजो";
+$("sres").textContent="";$("sres").append(a,document.createElement("br"),w)}
+catch(e){$("sres").textContent="लिंक नहीं बन पाया, फिर कोशिश करें।"}};
+(async()=>{const id=new URLSearchParams(location.search).get("g");if(!id)return;
+try{const r=await fetch("/api/get?id="+encodeURIComponent(id));if(!r.ok)throw 0;const d=await r.json();
+pick.occ=d.occ;pick.item=d.item;src=d.photo||"";["to","from","msg","q","a"].forEach(k=>$(k).value=d[k]||"");
+$("preview").click();$("back").hidden=true}catch(e){$("make").insertAdjacentHTML("afterbegin","<p>यह तोहफ़ा नहीं मिला।</p>")}})();
+</script>
+</body>
+</html>
